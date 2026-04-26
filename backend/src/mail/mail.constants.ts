@@ -1,0 +1,1 @@
+export const LIST_MAIL_STATS_DEFAULT_SIZE = 50;

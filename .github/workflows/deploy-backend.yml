@@ -1,0 +1,45 @@
+name: Deploy Media Backend
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: cd backend && yarn install --frozen-lockfile
+
+      - name: Build project
+        run: cd backend && yarn build
+
+      - name: Deploy to production server
+        uses: easingthemes/ssh-deploy@v4
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SOURCE: 'backend/'
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER }}
+          TARGET: ${{ secrets.REMOTE_TARGET }}
+          EXCLUDE: '/node_modules/, /.git/'
+
+      - name: Build docker image and run container
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
+          script: |
+            cd ${{ secrets.REMOTE_TARGET }}
+            docker network create media_network 2>/dev/null || true
+            docker compose build --no-cache
+            docker compose up -d

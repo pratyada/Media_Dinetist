@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  media-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dinetist-media-backend
+    restart: unless-stopped
+    ports:
+      - '8001:8001'
+    env_file:
+      - .env
+    networks:
+      - media_network
+
+networks:
+  media_network:
+    name: media_network
+    driver: bridge

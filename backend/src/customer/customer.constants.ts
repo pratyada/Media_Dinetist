@@ -1,0 +1,1 @@
+export const LIST_CUSTOMER_DEFAULT_SIZE = 20;

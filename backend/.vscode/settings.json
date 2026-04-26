@@ -1,0 +1,7 @@
+{
+  "cSpell.words": ["dinetist", "nestjs"],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.organizeImports": "always"
+  }
+}

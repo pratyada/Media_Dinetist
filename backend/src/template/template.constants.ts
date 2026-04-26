@@ -1,0 +1,1 @@
+export const LIST_TEMPLATE_DEFAULT_PAGE_SIZE = 20;

@@ -1,0 +1,72 @@
+html,
+body {
+  min-height: 100%;
+}
+
+#__next {
+  height: 100%;
+}
+
+code {
+  font-family:
+    'Inter',
+    sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Roboto',
+    'Oxygen',
+    'Ubuntu',
+    'Cantarell',
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue';
+  padding: 0.1rem 0.4rem;
+  font-size: 90%;
+  color: #d400ff;
+  border-radius: 0.1335rem;
+}
+code:not([class*='language-']):before,
+code:not([class*='language-']):after {
+  content: '`';
+}
+code[class*='language-'] {
+  padding: 0;
+}
+
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact; /* Ensures colors print correctly */
+    print-color-adjust: exact;
+    font-size: 12px; /* Adjust font size for better fit */
+  }
+
+  .MuiBox-root {
+    background-color: white !important; /* Force white background for all containers */
+  }
+
+  .MuiTypography-root {
+    color: black !important; /* Force text to be black */
+  }
+
+  table {
+    background-color: white !important; /* Ensure table background is white */
+    color: black !important; /* Ensure table text color is black */
+    border-collapse: collapse; /* Ensure borders collapse for better printing */
+    width: 100%; /* Ensure the table width fits the page */
+  }
+
+  th,
+  td {
+    background-color: white !important; /* Force cell background to white */
+    color: black !important; /* Force cell text to black */
+    border: 1px solid black !important; /* Add clear borders for printing */
+    padding: 4px !important; /* Reduce padding for space optimization */
+  }
+
+  button {
+    display: none; /* Hide buttons during printing */
+  }
+}
