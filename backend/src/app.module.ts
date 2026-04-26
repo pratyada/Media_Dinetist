@@ -41,6 +41,7 @@ import { ContentBrainModule } from './content-brain/content-brain.module';
         FACEBOOK_APP_SECRET: Joi.string().optional().default(''),
         FACEBOOK_REDIRECT_URI: Joi.string().optional().default(''),
         ANTHROPIC_API_KEY: Joi.string().optional().default(''),
+        OPENAI_API_KEY: Joi.string().optional().default(''),
         AWS_ACCESS_KEY: Joi.string().optional().default(''),
         AWS_SECRET_KEY: Joi.string().optional().default(''),
         AWS_REGION: Joi.string().optional().default('ap-south-1'),

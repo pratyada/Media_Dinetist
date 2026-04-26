@@ -14,6 +14,7 @@ import { ACL_KEY } from 'src/utils/constants';
 import { IRequestWithUser } from 'src/utils/types';
 import { ContentBrainService } from './content-brain.service';
 import { GenerateIdeasDto, AutoDraftDto, ProcessBrainDumpDto } from './dto/generate-ideas.dto';
+import { GenerateImageDto } from './dto/generate-image.dto';
 
 @Controller('content-brain')
 export class ContentBrainController {
@@ -67,5 +68,19 @@ export class ContentBrainController {
   @Get('suggestions')
   async getSuggestions(@Req() req: IRequestWithUser) {
     return await this.contentBrainService.getSuggestions(req.user.propertyId);
+  }
+
+  @ACL(ACL_KEY.ASSET.ADD)
+  @UseGuards(JwtAuthGuard, AclGuard)
+  @Post('generate-image')
+  async generateImage(
+    @Body() data: GenerateImageDto,
+    @Req() req: IRequestWithUser,
+  ) {
+    return await this.contentBrainService.generateImage({
+      propertyId: req.user.propertyId,
+      userId: req.user._id,
+      data,
+    });
   }
 }

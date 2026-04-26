@@ -11,7 +11,9 @@ import {
 import { IdeaGeneratorService, ContentIdea } from './helpers/idea-generator.service';
 import { AutoDrafterService } from './helpers/auto-drafter.service';
 import { BrainDumpProcessorService } from './helpers/brain-dump-processor.service';
+import { ImageGeneratorService } from './helpers/image-generator.service';
 import { GenerateIdeasDto, AutoDraftDto, ProcessBrainDumpDto } from './dto/generate-ideas.dto';
+import { GenerateImageDto } from './dto/generate-image.dto';
 
 @Injectable()
 export class ContentBrainService {
@@ -20,6 +22,7 @@ export class ContentBrainService {
     private readonly ideaGenerator: IdeaGeneratorService,
     private readonly autoDrafter: AutoDrafterService,
     private readonly brainDumpProcessor: BrainDumpProcessorService,
+    private readonly imageGenerator: ImageGeneratorService,
   ) {}
 
   async generateIdeas({
@@ -256,6 +259,39 @@ export class ContentBrainService {
     }
 
     return { data: suggestions };
+  }
+
+  async generateImage({
+    propertyId,
+    userId,
+    data,
+  }: {
+    propertyId: Types.ObjectId;
+    userId: Types.ObjectId;
+    data: GenerateImageDto;
+  }) {
+    const result = await this.imageGenerator.generateImage({
+      prompt: data.prompt,
+      quality: data.quality,
+      size: data.size,
+      propertyId,
+      userId,
+      contentId: data.contentId,
+      category: data.category,
+    });
+
+    return {
+      data: {
+        assetId: result.asset._id,
+        s3Key: result.asset.s3Key,
+        prompt: result.prompt,
+        model: result.model,
+        quality: result.quality,
+        size: result.size,
+        attachedToContent: !!data.contentId,
+      },
+      message: 'Image generated and saved to asset library',
+    };
   }
 
   private parseFormat(format: string): ContentFormat | undefined {

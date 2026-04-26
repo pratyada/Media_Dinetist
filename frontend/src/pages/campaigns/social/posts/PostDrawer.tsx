@@ -23,6 +23,7 @@ import { BoxProps } from '@mui/material';
 import Close from 'mdi-material-ui/Close';
 import ImageOutline from 'mdi-material-ui/ImageOutline';
 import AutoFix from 'mdi-material-ui/AutoFix';
+import Creation from 'mdi-material-ui/Creation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ISidebarPropType, ISidebarType } from 'src/@core/utils/types';
@@ -30,6 +31,7 @@ import useFetchSocialAccounts from 'src/hooks/query/social-account/useFetchSocia
 import useFetchAssets, { IAsset } from 'src/hooks/query/asset/useFetchAssets';
 import useCreateContent from 'src/hooks/mutation/content/useCreateContent';
 import useGenerateCaption from 'src/hooks/mutation/content/useGenerateCaption';
+import useGenerateImage from 'src/hooks/mutation/content/useGenerateImage';
 import useUploadAsset from 'src/hooks/mutation/asset/useUploadAsset';
 
 const Header = styled(Box)<BoxProps>(({ theme }) => ({
@@ -52,6 +54,7 @@ export default function PostDrawer({ state, setState }: PostDrawerProps) {
   const { data: assetsData, refetch: refetchAssets } = useFetchAssets({ limit: 50 });
   const createMutation = useCreateContent();
   const captionMutation = useGenerateCaption();
+  const imageMutation = useGenerateImage();
   const uploadMutation = useUploadAsset();
 
   // Form state
@@ -68,6 +71,12 @@ export default function PostDrawer({ state, setState }: PostDrawerProps) {
   const [aiTopic, setAiTopic] = useState('');
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [aiAlternatives, setAiAlternatives] = useState<string[]>([]);
+
+  // AI image generation state
+  const [showImageGen, setShowImageGen] = useState(false);
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [imageSize, setImageSize] = useState<'1024x1024' | '1024x1536' | '1536x1024'>('1024x1024');
+  const [imageQuality, setImageQuality] = useState<'low' | 'medium' | 'high'>('low');
 
   const assets = assetsData?.data ?? [];
 
@@ -88,6 +97,10 @@ export default function PostDrawer({ state, setState }: PostDrawerProps) {
     setShowAiPanel(false);
     setAiAlternatives([]);
     setShowAssetPicker(false);
+    setShowImageGen(false);
+    setImagePrompt('');
+    setImageSize('1024x1024');
+    setImageQuality('low');
   };
 
   const handleGenerateCaption = () => {
@@ -109,6 +122,31 @@ export default function PostDrawer({ state, setState }: PostDrawerProps) {
       },
       onError: (err) => {
         toast.error(err.response?.data?.message ?? 'Caption generation failed');
+      },
+    });
+  };
+
+  const handleGenerateImage = () => {
+    if (!imagePrompt.trim()) {
+      toast.error('Describe the image you want');
+      return;
+    }
+
+    imageMutation.mutate({
+      data: {
+        prompt: imagePrompt,
+        quality: imageQuality,
+        size: imageSize,
+      },
+      onSuccess: (result) => {
+        // Refetch assets to get the new AI-generated image
+        refetchAssets().then(() => {
+          // Find and select the new asset
+          toast.success('Image generated and saved to library!');
+        });
+      },
+      onError: (err) => {
+        toast.error(err.response?.data?.message ?? 'Image generation failed');
       },
     });
   };
@@ -358,7 +396,61 @@ export default function PostDrawer({ state, setState }: PostDrawerProps) {
               >
                 Pick from Library
               </Button>
+              <Button
+                size="small"
+                variant={showImageGen ? 'contained' : 'outlined'}
+                color="secondary"
+                startIcon={<Creation />}
+                onClick={() => setShowImageGen(!showImageGen)}
+              >
+                AI Image
+              </Button>
             </Stack>
+
+            {/* AI Image Generator */}
+            {showImageGen && (
+              <Box sx={{ mt: 1.5, p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Describe the image"
+                  placeholder="e.g. cozy cafe with warm lighting, text: Weekend Brunch 20% Off"
+                  value={imagePrompt}
+                  onChange={(e) => setImagePrompt(e.target.value)}
+                  multiline
+                  rows={2}
+                  sx={{ mb: 1.5 }}
+                />
+                <Stack direction="row" gap={1} sx={{ mb: 1.5 }}>
+                  <FormControl size="small" sx={{ minWidth: 120 }}>
+                    <InputLabel>Size</InputLabel>
+                    <Select value={imageSize} onChange={(e) => setImageSize(e.target.value as any)} label="Size">
+                      <MenuItem value="1024x1024">Square</MenuItem>
+                      <MenuItem value="1024x1536">Portrait</MenuItem>
+                      <MenuItem value="1536x1024">Landscape</MenuItem>
+                    </Select>
+                  </FormControl>
+                  <FormControl size="small" sx={{ minWidth: 120 }}>
+                    <InputLabel>Quality</InputLabel>
+                    <Select value={imageQuality} onChange={(e) => setImageQuality(e.target.value as any)} label="Quality">
+                      <MenuItem value="low">Low ($0.01)</MenuItem>
+                      <MenuItem value="medium">Medium ($0.07)</MenuItem>
+                      <MenuItem value="high">High ($0.17)</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Stack>
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="secondary"
+                  onClick={handleGenerateImage}
+                  disabled={imageMutation.isPending}
+                  startIcon={imageMutation.isPending ? <CircularProgress size={16} /> : <Creation />}
+                >
+                  {imageMutation.isPending ? 'Generating...' : 'Generate Image'}
+                </Button>
+              </Box>
+            )}
 
             {/* Asset picker */}
             {showAssetPicker && (
